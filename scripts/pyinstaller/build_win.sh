@@ -60,7 +60,7 @@ if [ ! -d "$VLC_EMBED_SRC" ]; then
         mv "$BUILD_DIR/vlc.zip.part" "$BUILD_DIR/vlc.zip"
     fi
 
-    unzip -oq "$BUILD_DIR/vlc.zip" -d "$BUILD_DIR"
+    python -m zipfile -e "$BUILD_DIR/vlc.zip" "$BUILD_DIR"
 
     mkdir -p "$VLC_EMBED_SRC/plugins"
 
