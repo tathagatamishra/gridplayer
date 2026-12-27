@@ -45,7 +45,12 @@ def _clear_layout(layout):
 
 
 def _flow_mode(mode: GridMode) -> FlowMode:
-    return FlowMode.COLS if mode == GridMode.AUTO_COLS else FlowMode.ROWS
+    return {
+        GridMode.AUTO_COLS: FlowMode.COLS,
+        GridMode.SINGLE_ROW: FlowMode.SINGLE_ROW,
+        GridMode.SINGLE_COLUMN: FlowMode.SINGLE_COLUMN,
+        GridMode.FLEXIBLE: FlowMode.FLEXIBLE,
+    }.get(mode, FlowMode.ROWS)
 
 
 class GridManager(ManagerBase):
@@ -163,6 +168,9 @@ class GridManager(ManagerBase):
             is_fit=self._flow.is_fit,
             size=self._flow.size,
             video_order=list(self._flow.ids),
+            row_lengths=list(self._flow.row_lengths)
+            if self._mode == GridMode.FLEXIBLE
+            else [],
             rows=self._grid_layout.max_rows,
             cols=self._grid_layout.max_cols,
             preallocate=self._grid_layout.preallocate,
@@ -175,6 +183,7 @@ class GridManager(ManagerBase):
         self._flow.is_fit = state.is_fit
         self._flow.size = state.size
         self._flow.ids = list(state.video_order)
+        self._flow.row_lengths = list(state.row_lengths)
         self._grid_layout.max_rows = max(1, state.rows)
         self._grid_layout.max_cols = max(1, state.cols)
         self._grid_layout.preallocate = state.preallocate
@@ -233,13 +242,15 @@ class GridManager(ManagerBase):
             return False
 
         self._mode = mode
-        self._flow.mode = _flow_mode(mode)
+        self._flow.switch_mode(_flow_mode(mode))
         self._flow.is_fit = config.is_fit
         self._flow.size = config.size
         self.layout_changed.emit()
         return True
 
     def grid_position_of(self, widget):
+        if self._mode == GridMode.FLEXIBLE:
+            return self._flow.position_of(getattr(widget, "video_id", None))
         index = self._grid.indexOf(widget)
         if index < 0:
             return None
@@ -322,7 +333,7 @@ class GridManager(ManagerBase):
             return
 
         self._mode = mode
-        self._flow.mode = _flow_mode(mode)
+        self._flow.switch_mode(_flow_mode(mode))
         PlaylistSettings().set("playlist/grid_mode", mode)
         self.layout_changed.emit()
 
@@ -457,6 +468,8 @@ class GridManager(ManagerBase):
             if not is_removed:
                 return False
 
+        self._flow.mode = FlowMode.ROWS
+        self._flow.row_lengths = []
         self._flow.ids = self._grid_layout.order()
         self._grid_layout.cells = []
         return True
@@ -723,6 +736,17 @@ class GridManager(ManagerBase):
         return placed
 
     def _populate_flow(self, dims):
+        if self._mode == GridMode.FLEXIBLE:
+            placed = []
+            for index, ids in enumerate(self._flow.flexible_rows()):
+                line = QHBoxLayout()
+                line.setSpacing(0)
+                line.setContentsMargins(0, 0, 0, 0)
+                for widget in self._ctx.video_blocks.blocks_for_ids(ids):
+                    line.addWidget(widget, 1)
+                    placed.append(widget)
+                self._grid.addLayout(line, index, 0, 1, -1)
+            return placed
         widgets = self._ctx.video_blocks.blocks_for_ids(self._flow.order())
         odd_cells = dims.max_size - len(widgets)
 

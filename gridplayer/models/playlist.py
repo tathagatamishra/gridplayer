@@ -456,6 +456,8 @@ class Playlist(BaseModel):
                 data.pop(attr, None)
         if not state.cells:
             data.pop("cells", None)
+        if not state.row_lengths:
+            data.pop("row_lengths", None)
         if not state.video_order:
             data.pop("video_order", None)
 

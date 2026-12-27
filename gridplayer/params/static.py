@@ -55,6 +55,9 @@ class AutoName(Enum):
 
 
 class GridMode(AutoName):
+    SINGLE_ROW = auto()
+    SINGLE_COLUMN = auto()
+    FLEXIBLE = auto()
     AUTO_ROWS = auto()
     AUTO_COLS = auto()
     FIXED = auto()

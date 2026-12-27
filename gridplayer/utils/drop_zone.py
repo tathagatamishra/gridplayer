@@ -37,10 +37,14 @@ def zone_at(
     if not (0 <= x <= width and 0 <= y <= height):
         return None
 
-    if grid_mode == GridMode.FIXED:
+    if grid_mode in (GridMode.FIXED, GridMode.FLEXIBLE):
         return _zone_at_fixed(x, y, width, height)
 
-    t = y / height if grid_mode == GridMode.AUTO_COLS else x / width
+    t = (
+        y / height
+        if grid_mode in (GridMode.AUTO_COLS, GridMode.SINGLE_COLUMN)
+        else x / width
+    )
 
     if t < 1 / 3:
         return DropZone.BEFORE
@@ -114,11 +118,11 @@ def indicator_for(
     if zone == DropZone.BELOW:
         return DropIndicator.ARROW_DOWN
     if zone == DropZone.BEFORE:
-        if grid_mode == GridMode.AUTO_COLS:
+        if grid_mode in (GridMode.AUTO_COLS, GridMode.SINGLE_COLUMN):
             return DropIndicator.ARROW_UP
         return DropIndicator.ARROW_LEFT
     if zone == DropZone.AFTER:
-        if grid_mode == GridMode.AUTO_COLS:
+        if grid_mode in (GridMode.AUTO_COLS, GridMode.SINGLE_COLUMN):
             return DropIndicator.ARROW_DOWN
         return DropIndicator.ARROW_RIGHT
 

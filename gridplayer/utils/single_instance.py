@@ -10,7 +10,11 @@ from PyQt5.QtCore import QObject, pyqtSignal
 from gridplayer.params import env
 
 if env.IS_WINDOWS:
+    from gridplayer.utils.app_dir import is_portable
+
     S_NAME, S_TYPE = r"\\.\pipe\gridplayer-fileopen", "AF_PIPE"
+    if is_portable():
+        S_NAME += "-portable"
 elif env.IS_FLATPAK:
     S_NAME, S_TYPE = (
         str(env.FLATPAK_RUNTIME_DIR / "gridplayer-fileopen.socket"),

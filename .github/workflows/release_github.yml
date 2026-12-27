@@ -10,17 +10,21 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+      - "gridplayer-v[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
   contents: read
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build:
     uses: ./.github/workflows/build.yml
 
   release:
     if: github.event_name == 'push' || github.event.inputs.tag != ''
-    needs: [ build ]
+    needs: [ test, build ]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,7 +56,7 @@ jobs:
           body: ${{ steps.extract-release-notes.outputs.release_notes }}
           artifacts: "dist/*"
           token: ${{ secrets.GITHUB_TOKEN }}
-          draft: true
+          draft: ${{ !startsWith(github.ref_name, 'gridplayer-v') }}
 
       - name: Create Release (Custom Tag)
         if: github.event_name != 'push' && github.event.inputs.tag != ''

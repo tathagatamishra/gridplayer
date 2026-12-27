@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Added
+
+- Choose Single Row or Single Column from Grid to keep new videos on one line.
+- Choose Flexible to arrange videos in independent rows. Drag to a left or right edge to insert, the top or bottom to create a row, or the center to swap. Save the playlist to keep the arrangement.
+- This fork includes adjustable interface size, default volume and title bar auto-hide.
+
+### Compatibility
+
+- Back up existing playlists before saving. New JSON playlists cannot be opened in 0.5.x. Use the Windows portable ZIP for separate settings.
+
 ### Changed
 
 - Rename Aspect to View Mode: Fill, Fit and Stretch ([7c0247c](https://github.com/vzhd1701/gridplayer/commit/7c0247c1336ba973ce5b4a40b10f5a7dfbda967f))

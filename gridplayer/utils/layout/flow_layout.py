@@ -10,6 +10,9 @@ from gridplayer.utils.drop_zone import DropZone, insert_index
 class FlowMode(Enum):
     ROWS = auto()
     COLS = auto()
+    SINGLE_ROW = auto()
+    SINGLE_COLUMN = auto()
+    FLEXIBLE = auto()
 
 
 class FlowLayout:
@@ -27,10 +30,52 @@ class FlowLayout:
         self.is_fit = is_fit
         self.ids: list[str] = list(ids) if ids else []
 
+        self.row_lengths: list[int] = []
+
+    def flexible_rows(self) -> list[list[str]]:
+        lengths = self.row_lengths
+        if sum(lengths) != len(self.ids) or any(n <= 0 for n in lengths):
+            return [self.ids.copy()] if self.ids else []
+        result = []
+        offset = 0
+        for length in lengths:
+            result.append(self.ids[offset : offset + length])
+            offset += length
+        return result
+
+    def _set_rows(self, rows: list[list[str]]) -> None:
+        self.ids = [item for row in rows for item in row]
+        self.row_lengths = [len(row) for row in rows if row]
+
+    def switch_mode(self, mode: FlowMode) -> None:
+        if mode == self.mode:
+            return
+        if mode == FlowMode.FLEXIBLE:
+            cols, rows = self.displayed_size()
+            if self.mode in (FlowMode.COLS, FlowMode.SINGLE_COLUMN):
+                self._set_rows(
+                    [self.ids[i::rows] for i in range(min(rows, len(self.ids)))]
+                )
+            else:
+                self._set_rows(
+                    [self.ids[i : i + cols] for i in range(0, len(self.ids), cols)]
+                )
+        else:
+            self.row_lengths = []
+        self.mode = mode
+
     def displayed_size(self) -> tuple[int, int]:
         count = len(self.ids)
         if count <= 1:
             return 1, 1
+
+        if self.mode == FlowMode.SINGLE_ROW:
+            return count, 1
+        if self.mode == FlowMode.SINGLE_COLUMN:
+            return 1, count
+        if self.mode == FlowMode.FLEXIBLE:
+            rows = self.flexible_rows()
+            return max(map(len, rows)), len(rows)
 
         grid_size = self.size
         if grid_size == 0:
@@ -45,6 +90,11 @@ class FlowLayout:
         cols, rows = self.displayed_size()
         if not (0 <= row < rows and 0 <= col < cols):
             return None
+        if self.mode == FlowMode.FLEXIBLE:
+            lines = self.flexible_rows()
+            if row < len(lines) and col < len(lines[row]):
+                return lines[row][col]
+            return None
         if self.mode == FlowMode.COLS:
             idx = col * rows + row
         else:
@@ -56,6 +106,10 @@ class FlowLayout:
     def position_of(self, video_id: str) -> tuple[int, int] | None:
         if video_id not in self.ids:
             return None
+        if self.mode == FlowMode.FLEXIBLE:
+            for r, line in enumerate(self.flexible_rows()):
+                if video_id in line:
+                    return r, line.index(video_id)
         idx = self.ids.index(video_id)
         cols, rows = self.displayed_size()
         if self.mode == FlowMode.COLS:
@@ -71,6 +125,13 @@ class FlowLayout:
         return video_id in self.ids
 
     def add(self, video_ids: list[str]) -> list[str]:
+        if self.mode == FlowMode.FLEXIBLE and video_ids:
+            rows = self.flexible_rows() or [[]]
+            incoming = set(video_ids)
+            rows = [[v for v in row if v not in incoming] for row in rows]
+            rows[-1].extend(dict.fromkeys(video_ids))
+            self._set_rows(rows)
+            return []
         for video_id in video_ids:
             if video_id in self.ids:
                 self.ids.remove(video_id)
@@ -78,6 +139,11 @@ class FlowLayout:
         return []
 
     def remove(self, video_id: str) -> None:
+        if self.mode == FlowMode.FLEXIBLE:
+            self._set_rows(
+                [[i for i in row if i != video_id] for row in self.flexible_rows()]
+            )
+            return
         self.ids = [i for i in self.ids if i != video_id]
 
     def free_capacity(self) -> int | None:
@@ -105,6 +171,14 @@ class FlowLayout:
         src_id: str | None = None,
         dst_id: str | None = None,
     ) -> list[str]:
+        if self.mode == FlowMode.FLEXIBLE:
+            return self._drop_flexible(video_ids, src_id, dst_id, zone, is_replace)
+        if (
+            not src_id
+            and not is_replace
+            and self.mode in (FlowMode.SINGLE_ROW, FlowMode.SINGLE_COLUMN)
+        ):
+            return self.add(video_ids)
         if src_id:
             return self._drop_internal(src_id, dst_id, zone, is_replace)
 
@@ -127,6 +201,34 @@ class FlowLayout:
 
         at = insert_index(self.ids.index(dst_id), zone)
         return self._insert_ids(video_ids, at)
+
+    def _drop_flexible(self, video_ids, src_id, dst_id, zone, is_replace):
+        if dst_id not in self.ids or zone is None:
+            return [] if src_id else self.add(video_ids)
+        rows = self.flexible_rows()
+        target = next(i for i, line in enumerate(rows) if dst_id in line)
+        line = rows[target]
+        if src_id:
+            if src_id not in self.ids or (
+                src_id == dst_id
+                and (is_replace or zone not in (DropZone.ABOVE, DropZone.BELOW))
+            ):
+                return []
+            if zone == DropZone.CENTER and not is_replace:
+                return self._drop_internal(src_id, dst_id, zone, False)
+            # Keep empty source rows until after insertion so target indices stay valid.
+            next(row for row in rows if src_id in row).remove(src_id)
+            video_ids = [src_id]
+        if is_replace:
+            index = line.index(dst_id)
+            line[index : index + 1] = video_ids
+        elif zone in (DropZone.ABOVE, DropZone.BELOW):
+            rows.insert(target + int(zone == DropZone.BELOW), video_ids)
+        else:
+            index = insert_index(line.index(dst_id), zone)
+            line[index:index] = video_ids
+        self._set_rows(rows)
+        return []
 
     def _drop_internal(
         self,

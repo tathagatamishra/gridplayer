@@ -667,7 +667,7 @@ class PlaylistManager(ManagerBase):
                     for c in cells
                 ]
             grid_state = grid_state.model_copy(
-                update={"video_order": [], "cells": cells}
+                update={"video_order": [], "row_lengths": [], "cells": cells}
             )
             return videos, grid_state
 

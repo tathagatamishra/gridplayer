@@ -2452,6 +2452,27 @@ ACTIONS = MappingProxyType(
             "check_if": ("is_grid_mode_set_to", GridMode.AUTO_ROWS),
             "is_choice": True,
         },
+        "Single Row": {
+            "title": translate("Grid Mode", "Single Row"),
+            "icon": "grid-columns-first",
+            "func": ("set_grid_mode", GridMode.SINGLE_ROW),
+            "check_if": ("is_grid_mode_set_to", GridMode.SINGLE_ROW),
+            "is_choice": True,
+        },
+        "Single Column": {
+            "title": translate("Grid Mode", "Single Column"),
+            "icon": "grid-rows-first",
+            "func": ("set_grid_mode", GridMode.SINGLE_COLUMN),
+            "check_if": ("is_grid_mode_set_to", GridMode.SINGLE_COLUMN),
+            "is_choice": True,
+        },
+        "Flexible": {
+            "title": translate("Grid Mode", "Flexible"),
+            "icon": "grid",
+            "func": ("set_grid_mode", GridMode.FLEXIBLE),
+            "check_if": ("is_grid_mode_set_to", GridMode.FLEXIBLE),
+            "is_choice": True,
+        },
         "Columns First": {
             "title": translate("Grid Mode", "Auto (Columns First)"),
             "icon": "grid-columns-first",
@@ -2464,7 +2485,10 @@ ACTIONS = MappingProxyType(
             "icon": "grid-fit",
             "func": "switch_is_grid_fit",
             "check_if": "is_grid_fit",
-            "show_if": NOT(("is_grid_mode_set_to", GridMode.FIXED)),
+            "show_if": OR(
+                ("is_grid_mode_set_to", GridMode.AUTO_ROWS),
+                ("is_grid_mode_set_to", GridMode.AUTO_COLS),
+            ),
         },
         "Size: %v": {
             "title": translate("Actions", "Size: %v"),
@@ -2472,7 +2496,10 @@ ACTIONS = MappingProxyType(
             "icon": "grid-size",
             "func": "ask_grid_size",
             "value_getter": "get_grid_size",
-            "show_if": NOT(("is_grid_mode_set_to", GridMode.FIXED)),
+            "show_if": OR(
+                ("is_grid_mode_set_to", GridMode.AUTO_ROWS),
+                ("is_grid_mode_set_to", GridMode.AUTO_COLS),
+            ),
         },
         "Fixed Grid": {
             "title": translate("Grid Mode", "Fixed Grid"),

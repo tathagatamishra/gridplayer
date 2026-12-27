@@ -172,4 +172,5 @@ def grid_state_for_dump(live) -> GridState:
         **explicit,
         cells=list(live.cells),
         video_order=list(live.video_order),
+        row_lengths=list(live.row_lengths),
     )

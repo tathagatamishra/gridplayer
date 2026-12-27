@@ -171,10 +171,12 @@ def themed():
     app.setPalette(palette)
 
 
-def _darkest(widget, rect):
+def _heading_lightness(widget, rect):
     image = widget.grab(rect).toImage()
 
-    return min(
+    # The foreground is lighter than the background in dark mode.
+    extreme = max if QColor(current_colors()["base"]).lightness() < 128 else min
+    return extreme(
         image.pixelColor(x, y).lightness()
         for x in range(image.width())
         for y in range(image.height())
@@ -198,7 +200,9 @@ def test_headings_are_drawn_as_text_not_greyed_out(dialog):
     text = QColor(current_colors()["text_secondary"]).lightness()
     greyed = QColor(current_colors()["text_disabled"]).lightness()
 
-    heading = _darkest(index.viewport(), index.visualItemRect(_rows(dialog)[0]))
+    heading = _heading_lightness(
+        index.viewport(), index.visualItemRect(_rows(dialog)[0])
+    )
 
     assert abs(heading - text) < abs(heading - greyed)
 

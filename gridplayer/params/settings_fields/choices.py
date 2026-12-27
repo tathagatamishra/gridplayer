@@ -51,6 +51,9 @@ def grid_modes() -> dict:
     return {
         GridMode.AUTO_ROWS: translate("Grid Mode", "Auto (Rows First)"),
         GridMode.AUTO_COLS: translate("Grid Mode", "Auto (Columns First)"),
+        GridMode.SINGLE_ROW: translate("Grid Mode", "Single Row"),
+        GridMode.SINGLE_COLUMN: translate("Grid Mode", "Single Column"),
+        GridMode.FLEXIBLE: translate("Grid Mode", "Flexible"),
         GridMode.FIXED: translate("Grid Mode", "Fixed Grid"),
     }
 
