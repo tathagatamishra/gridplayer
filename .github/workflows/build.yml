@@ -3,6 +3,10 @@ name: build
 on:
   workflow_call:
     inputs:
+      windows_only:
+        description: 'Only package Windows binaries'
+        type: boolean
+        default: false
       dev:
         description: 'Build a dev snapshot: stamp a .dev.<short sha> version into the app and name the files "dev"'
         type: boolean
@@ -75,6 +79,7 @@ jobs:
           retention-days: ${{ env.RETENTION_DAYS }}
 
   build_mac:
+    if: ${{ !inputs.windows_only }}
     needs: build_python
     strategy:
       matrix:
@@ -180,6 +185,7 @@ jobs:
           retention-days: ${{ env.RETENTION_DAYS }}
 
   build_appimage:
+    if: ${{ !inputs.windows_only }}
     needs: build_python
     runs-on: ubuntu-latest
     steps:

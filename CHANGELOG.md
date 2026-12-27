@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [0.6.0] - 2026-12-27
 
-### Added
+### Grid controls
 
 - Choose Single Row or Single Column from Grid to keep new videos on one line.
 - Choose Flexible to arrange videos in independent rows. Drag to a left or right edge to insert, the top or bottom to create a row, or the center to swap. Save the playlist to keep the arrangement.
