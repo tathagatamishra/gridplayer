@@ -673,6 +673,7 @@ SECTIONS = MappingProxyType(
                 "Single Row",
                 "Fixed Grid",
                 "---",
+                "Preserve Video Ratio",
                 "Size: %v",
                 "Fit Cells",
                 "Grid Size: %v",

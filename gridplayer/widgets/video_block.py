@@ -307,6 +307,9 @@ class VideoBlock(QWidget):
             return self.video_driver
 
         self.video_driver = self.init_video_driver()
+        self.video_driver.preserve_video_ratio = getattr(
+            self._ctx, "preserve_video_ratio", False
+        )
         overlay_index = self.layout_main.indexOf(self.overlay)
         if overlay_index < 0:
             self.layout_main.addWidget(self.video_driver)

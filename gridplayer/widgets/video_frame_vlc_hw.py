@@ -183,4 +183,4 @@ class VideoFrameVLCHW(VideoFrameVLCProcess):
         self._place_native_surface()
 
         size = (self.size().width(), self.size().height())
-        self.video_driver.adjust_view(size, self._view)
+        self.video_driver.adjust_view(size, self.display_view)

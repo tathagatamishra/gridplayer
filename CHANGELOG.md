@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-27
+
+### Added
+
+- Right-click and choose Grid > Preserve Video Ratio to show every video in its original proportions, including new videos. Turn it off to restore individual views. Save the playlist to keep the toggle.
+- Includes Single Row, Single Column and Flexible grids from 0.6.0. For separate settings extract the portable ZIP and launch GridPlayer.exe.
+
 ## [0.6.0] - 2026-12-27
 
 ### Grid controls

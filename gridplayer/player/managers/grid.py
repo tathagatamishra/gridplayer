@@ -61,6 +61,7 @@ class GridManager(ManagerBase):
         super().__init__(**kwargs)
 
         self._ctx.grid_state = self.grid_state
+        self._ctx.preserve_video_ratio = False
 
         mode = Settings().get("playlist/grid_mode")
         self._mode = mode
@@ -95,6 +96,8 @@ class GridManager(ManagerBase):
     @property
     def commands(self):
         return {
+            "toggle_preserve_video_ratio": self.toggle_preserve_video_ratio,
+            "is_preserve_video_ratio": lambda: self._ctx.preserve_video_ratio,
             "set_grid_mode": self.cmd_set_grid_mode,
             "is_grid_mode_set_to": lambda m: self._mode == m,
             "ask_grid_size": self.cmd_ask_grid_size,
@@ -165,6 +168,7 @@ class GridManager(ManagerBase):
     def grid_state(self):
         return GridState(
             mode=self._mode,
+            preserve_video_ratio=self._ctx.preserve_video_ratio,
             is_fit=self._flow.is_fit,
             size=self._flow.size,
             video_order=list(self._flow.ids),
@@ -178,6 +182,7 @@ class GridManager(ManagerBase):
         )
 
     def set_grid_state(self, state: GridState) -> None:
+        self._set_preserve_video_ratio(state.preserve_video_ratio)
         self._mode = state.mode
         self._flow.mode = _flow_mode(state.mode)
         self._flow.is_fit = state.is_fit
@@ -320,6 +325,18 @@ class GridManager(ManagerBase):
         return self._ctx.video_blocks.by_video_id(video_id)
 
     # --- Auto vs Fixed ---
+
+    def toggle_preserve_video_ratio(self):
+        self._set_preserve_video_ratio(not self._ctx.preserve_video_ratio)
+
+    def _set_preserve_video_ratio(self, enabled):
+        if self._ctx.preserve_video_ratio == enabled:
+            return
+        self._ctx.preserve_video_ratio = enabled
+        for block in self._ctx.video_blocks:
+            if block.video_driver is not None:
+                block.video_driver.preserve_video_ratio = enabled
+                block.video_driver.adjust_view()
 
     def cmd_set_grid_mode(self, mode):
         if self._mode == mode:

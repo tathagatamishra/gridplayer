@@ -761,7 +761,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         geometry = calc_view_geometry(
             frame_size,
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             pixel_aspect=self._pixel_aspect(),
         )
@@ -893,6 +893,15 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
 
         self.video_driver.cleanup_wait()
 
+    preserve_video_ratio = False
+
+    @property
+    def display_view(self) -> ViewParams:
+        """Fit the original picture without overwriting the saved crop, zoom or ratio."""
+        if self.preserve_video_ratio:
+            return ViewParams(cell_view_mode=VideoCellViewMode.FIT)
+        return self._view
+
     def adjust_view(self) -> bool | None:
         if self._is_cleanup_requested:
             return True
@@ -905,7 +914,8 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
 
         # the margins that cut it to a shape go by the frame, only known
         # once loaded, and by its shape, which the aspect ratio changes
-        self._view = self._view._replace(crop=self.shown_crop())
+        if not self.preserve_video_ratio:
+            self._view = self._view._replace(crop=self.shown_crop())
 
         if self.pause_snapshot.isVisible():
             self.pause_snapshot.adjust_view(self.size(), self._shown_picture_rect())
@@ -1073,7 +1083,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         geometry = calc_view_geometry(
             frame_size,
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             pixel_aspect=self._pixel_aspect(),
         )
@@ -1142,7 +1152,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
 
         if self._is_drawn_whole():
             # all of the picture, for the pane to cut: cut it the same
-            view = self._view
+            view = self.display_view
         else:
             view = None
 
@@ -1175,7 +1185,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         return calc_whole_placement(
             self._view_frame_size(),
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             pixel_aspect=self._pixel_aspect(),
         )
@@ -1193,7 +1203,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         return calc_view_placement(
             self._view_frame_size(),
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             pixel_aspect=self._pixel_aspect(),
         )
@@ -1457,7 +1467,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         return calc_shift_range(
             self._view_frame_size(),
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             pixel_aspect=self._pixel_aspect(),
         )
@@ -1468,7 +1478,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         return calc_picture_rect(
             self._view_frame_size(),
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             pixel_aspect=self._pixel_aspect(),
         )
@@ -1491,7 +1501,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         return calc_shown_pixel_aspect(
             self._frame_size(),
             self._transform,
-            self._view.aspect_ratio,
+            self.display_view.aspect_ratio,
             track.pixel_aspect if track is not None else 1,
         )
 

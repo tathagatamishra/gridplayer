@@ -2480,6 +2480,12 @@ ACTIONS = MappingProxyType(
             "check_if": ("is_grid_mode_set_to", GridMode.AUTO_COLS),
             "is_choice": True,
         },
+        "Preserve Video Ratio": {
+            "title": translate("Actions", "Preserve Video Ratio"),
+            "icon": "grid-fit",
+            "func": "toggle_preserve_video_ratio",
+            "check_if": "is_preserve_video_ratio",
+        },
         "Fit Cells": {
             "title": translate("Actions", "Fit Cells"),
             "icon": "grid-fit",

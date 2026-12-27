@@ -482,7 +482,7 @@ class VideoFrameVLCSWSP(VideoFrameVLC):
     def screenshot_view(self):
         return ScreenshotView(
             self._pane_size(),
-            self._view,
+            self.display_view,
             self._transform,
             self.video_surface.picture_size(),
             self._orientation(),
@@ -494,7 +494,7 @@ class VideoFrameVLCSWSP(VideoFrameVLC):
             return
 
         self.video_surface.set_view(
-            self._view, self._transform, self._frame_size(), self._pixel_aspect()
+            self.display_view, self._transform, self._frame_size(), self._pixel_aspect()
         )
 
     def _view_frame_size(self):

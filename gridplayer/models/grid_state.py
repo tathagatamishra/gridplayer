@@ -20,5 +20,6 @@ class GridState(BaseModel):
     cols: int = default_field("playlist/grid_cols")
     preallocate: bool = default_field("playlist/grid_preallocate")
     cells: list[GridCell] = Field(default_factory=list)
+    preserve_video_ratio: bool = False
     row_lengths: list[int] = Field(default_factory=list)
     video_order: list[str] = Field(default_factory=list)
