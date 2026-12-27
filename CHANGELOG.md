@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-27
+
+### Fixed
+
+- In Windows fullscreen, move the pointer to the top edge to minimize, exit fullscreen or quit. The controls hide after the configured title bar timeout.
+- Includes Grid > Preserve Video Ratio and the Single Row, Single Column and Flexible layouts. Use the portable ZIP for separate settings.
+
 ## [0.6.1] - 2026-12-27
 
 ### Added

@@ -84,3 +84,32 @@ def test_fullscreen_is_left_alone(caption, mocker):
     caption.clock.return_value = 20
     caption.control.update_caption()
     caption.apply.assert_not_called()
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_fullscreen_hover_and_buttons(caption, mocker, enabled):
+    c = caption
+    c.values["player/hide_title_bar"] = enabled
+    mocker.patch.object(c.window, "isFullScreen", return_value=True)
+    mocker.patch.object(c.window, "isActiveWindow", return_value=True)
+    restore, quit_player = mocker.Mock(), mocker.Mock()
+    minimize = mocker.patch.object(c.window, "showMinimized")
+    bar = module.AutoTitleBar(c.window, restore, quit_player)
+    bar._timer.stop()
+    for index, callback in enumerate([minimize, restore, quit_player]):
+        c.cursor.return_value = QPoint(120, 2)
+        bar.update_caption()
+        assert bar._controls.isVisible()
+        c.cursor.return_value = QPoint(750, 22)
+        c.clock.return_value += 4
+        bar.update_caption()
+        assert bar._controls.isVisible()
+        bar._controls.layout().itemAt(index).widget().click()
+        callback.assert_called_once()
+        assert not bar._controls.isVisible()
+    c.cursor.return_value = QPoint(15, 1)
+    bar.update_caption()
+    c.cursor.return_value = QPoint(400, 300)
+    c.clock.return_value += 4
+    bar.update_caption()
+    assert not bar._controls.isVisible()

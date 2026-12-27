@@ -86,7 +86,9 @@ class WindowStateManager(ManagerBase):
         if env.IS_WINDOWS:
             from gridplayer.widgets.auto_title_bar import AutoTitleBar
 
-            self._auto_title_bar = AutoTitleBar(self.parent())
+            self._auto_title_bar = AutoTitleBar(
+                self.parent(), self.cmd_fullscreen, self.cmd_quit
+            )
 
         # In the tray the player is hidden, and closing any other window
         # would quit with it as the last one. Closing the player quits by
